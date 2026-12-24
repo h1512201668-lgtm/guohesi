@@ -571,7 +571,10 @@ let frame=0,race
 const song=new Audio()
 song.loop=true
 song.preservesPitch=true
-let trackName='',trackURL='',musEnabled=true,loadingSong=false
+const builtIn='volatile-reaction.mp3',defaultName='Volatile Reaction · Kevin MacLeod'
+song.preload='none'
+song.src=builtIn
+let trackName=defaultName,trackURL=builtIn,musEnabled=s.musicOn!==false,loadingSong=false
 song.volume=s.bgmLevel??0.42
 function trackStore(file){
  return new Promise((resolve,reject)=>{
@@ -587,10 +590,9 @@ function trackStore(file){
 }
 function useTrack(file){
  song.pause()
- if(trackURL)URL.revokeObjectURL(trackURL)
- trackName=file?.name||'';trackURL=file?URL.createObjectURL(file):''
- if(file)song.src=trackURL
- else{song.removeAttribute('src');song.load()}
+ if(trackURL!==builtIn)URL.revokeObjectURL(trackURL)
+ trackName=file?.name||defaultName;trackURL=file?URL.createObjectURL(file):builtIn
+ song.src=trackURL
  musicLabel()
 }
 function musicLabel(){
@@ -599,7 +601,7 @@ function musicLabel(){
  if($('muteSong'))$('muteSong').textContent=musEnabled?'关闭音乐':'开启音乐'
 }
 function musicPanel(){
- pop('背景音乐','<p id="songName" style="overflow-wrap:anywhere"></p><input type="file" id="pickSong" accept="audio/*,.mp3,.m4a,.wav"><p>选择你有权使用的音频，开始划船后循环播放。最后 2 秒会稍微加速，音乐不会上传。</p><label>音乐音量<input type="range" id="gainSong" min="0" max="100" style="width:100%;padding:0"></label><p><label><input type="checkbox" id="keepSong" style="width:auto"> 在此浏览器记住这首歌</label></p><div class="actions"><button id="listen">试听</button><button id="muteSong"></button><button id="removeSong">移除</button></div><small id="songInfo"></small>')
+ pop('背景音乐','<p id="songName" style="overflow-wrap:anywhere"></p><input type="file" id="pickSong" accept="audio/*,.mp3,.m4a,.wav"><p>默认配乐为 <a href="https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1400039" target="_blank" rel="noopener">Volatile Reaction · Kevin MacLeod (incompetech.com)</a><a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0 署名许可</a>原曲循环播放，每题最后 2 秒以 1.1 倍速播放。自选音乐只在本机使用。</p><label>音乐音量<input type="range" id="gainSong" min="0" max="100" style="width:100%;padding:0"></label><p><label><input type="checkbox" id="keepSong" style="width:auto"> 在此浏览器记住这首歌</label></p><div class="actions"><button id="listen">试听</button><button id="muteSong"></button><button id="removeSong">恢复默认音乐</button></div><small id="songInfo"></small>')
  musicLabel()
  $('keepSong').checked=!!s.keepSong
  $('gainSong').value=Math.round((s.bgmLevel??.42)*100)
@@ -609,10 +611,10 @@ function musicPanel(){
  trackStore(s.keepSong?chosenTrack:null).catch(()=>{if($('songInfo'))$('songInfo').textContent='浏览器无法保存音乐，下次请重新选择。'})
  }
  $('keepSong').onchange=persist
- $('pickSong').onchange=e=>{let f=e.target.files[0];if(!f)return;loadingSong=true;musEnabled=true;chosenTrack=f;useTrack(f);$('listen').textContent='试听';$('songInfo').textContent='已选好，关闭窗口后即可开船。';persist()}
+ $('pickSong').onchange=e=>{let f=e.target.files[0];if(!f)return;loadingSong=true;musEnabled=true;s.musicOn=true;chosenTrack=f;useTrack(f);$('listen').textContent='试听';$('songInfo').textContent='已选好，关闭窗口后即可开船。';persist()}
  $('removeSong').onclick=()=>{loadingSong=true;chosenTrack=null;useTrack(null);$('pickSong').value='';$('keepSong').checked=false;$('listen').textContent='试听';persist()}
- $('listen').onclick=()=>{if(!trackURL){$('pickSong').click();return}if(song.paused){musEnabled=true;musicLabel();playMusic();$('listen').textContent='暂停'}else{song.pause();$('listen').textContent='试听'}}
- $('muteSong').onclick=()=>{musEnabled=!musEnabled;if(!musEnabled){song.pause();$('listen').textContent='试听'}musicLabel()}
+ $('listen').onclick=()=>{if(!trackURL){$('pickSong').click();return}if(song.paused){musEnabled=true;s.musicOn=true;save();musicLabel();playMusic();$('listen').textContent='暂停'}else{song.pause();$('listen').textContent='试听'}}
+ $('muteSong').onclick=()=>{musEnabled=!musEnabled;s.musicOn=musEnabled;save();if(!musEnabled){song.pause();$('listen').textContent='试听'}musicLabel()}
  $('modal').addEventListener('close',()=>{if(!racing())song.pause()},{once:true})
 }
 function racing(){return view==='race'&&race&&['ask','resolve'].includes(race.state)}
@@ -623,7 +625,7 @@ function playMusic(){
 function musicClick(){
  if(!racing())return musicPanel()
  if(!trackURL)return
- musEnabled=!musEnabled;musicLabel();if(musEnabled)playMusic();else song.pause()
+ musEnabled=!musEnabled;s.musicOn=musEnabled;save();musicLabel();if(musEnabled)playMusic();else song.pause()
 }
 let chosenTrack=null
 if(s.keepSong)trackStore().then(f=>{if(f&&!loadingSong){chosenTrack=f;useTrack(f)}}).catch(()=>{})
@@ -631,11 +633,11 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)song.pause(
 
 
 function raceStart(){
- page('race')
+ page('race');if(musEnabled&&song.readyState===0){song.preload='auto';song.load()}
  $('hub').innerHTML='<div id="sail" class="panel"><div id="boatHud"><span id="boatHp"></span><span id="buoy"></span><span id="boatScore"></span></div><canvas id="stream" aria-label="小船向上游前进，答对自动避开障碍"></canvas><div id="splashNote" role="status"></div></div><div class="panel" id="boatTask"></div>'
  let pool=shuffle(ids.filter(i=>bank[i].type!=='多选'&&bank[i].text.length<=39&&bank[i].opts.every(x=>x.length<=15)))
  race={state:'intro',pool:pool.slice(0,10),logs:[],hp:3,n:0,score:0,flow:0,dir:1,ctx:$('stream').getContext('2d'),last:performance.now()}
- $('boatTask').innerHTML='<div class="row"><b class="tag">激流抢答</b><b class="end">最高 '+(s.boatBest||0)+' 分</b></div><h2>十道险滩，三颗心</h2>小船自动向前划。每遇一处障碍，你有 <b>5 秒</b>回答单选题或判断题。答对绕开并得 100 分，答错或超时撞船扣一颗心。<button class="wide action" onclick="beginBoat()">开始划船 →</button><button class="wide" onclick="musicPanel()">♫ 选择背景音乐</button>'
+ $('boatTask').innerHTML='<div class="row"><b class="tag">激流抢答</b><b class="end">最高 '+(s.boatBest||0)+' 分</b></div><h2>十道险滩，三颗心</h2>小船自动向前划。每遇一处障碍，你有 <b>5 秒</b>回答单选题或判断题。答对绕开并得 100 分，答错或超时撞船扣一颗心。<button class="wide action" onclick="beginBoat()">开始划船 →</button><button class="wide" onclick="musicPanel()">♫ 音乐设置与署名</button>'
  boatHud();boatLoop(performance.now())
 }
 function boatHud(){
