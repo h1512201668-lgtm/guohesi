@@ -43,7 +43,28 @@ footer{gap:6px;font-size:12px}footer button{flex:none;font-size:13px}
 @media(max-width:370px){.modes button{font-size:16px;padding:9px}.modes small{font-size:12px}nav button{font-size:13px}#tip{font-size:11px}.heading h2{font-size:18px}#count{font-size:12px}}
 @media(orientation:landscape) and (max-height:540px){body[data-view=quiz] main{display:grid;grid-template-columns:34% minmax(0,1fr);gap:12px;align-items:start}body[data-view=quiz] header,body[data-view=quiz] footer{grid-column:1/-1;margin:0}body[data-view=quiz] h1,body[data-view=quiz] header span,.bar small{display:none}body[data-view=quiz] nav{display:flex;justify-content:space-between;width:100%}#quiz{margin:0;padding:12px}#question{font-size:17px;margin:8px 0}#opts{grid-template-columns:1fr 1fr;gap:10px}#opts button{padding:7px;font-size:14px;gap:5px}.bar{flex-wrap:wrap;padding:8px;font-size:13px}.heart svg{width:14px}canvas{height:110px}.modes{grid-template-columns:repeat(3,1fr)}.modes button{padding:10px;font-size:16px}.modes i{width:32px;height:32px}.modes small{font-size:12px}#result{flex-wrap:wrap}}
 @media(hover:none){button:enabled:hover:not(.action,.active,.chosen){background-color:#fffbef}#opts button:enabled:hover:not(.chosen){background:#fff6df}#opts .chosen:enabled:hover{background:#ffd87b}.modes button:hover{transform:none}.active:hover{color:#fff;background:#214f50}button:active{filter:brightness(.91)}}
-</style><section id="guide" class="panel" style="padding:20px"><h2>过河死 · 请用浏览器打开</h2><p>如果一直看到这段文字，游戏没有启动。请在 Safari 或其他浏览器中打开本站，并允许网页运行 JavaScript。</p></section><main hidden><header><h1>过河死</h1><span>中国近现代史纲要</span><nav><button id="home" class="action" onclick="home()">首页</button><button id="coverage"></button><button id="learn" class="action">备考中心</button><button id="map">关卡地图</button><button id="book">错题本</button><button id="sound">音效开</button></nav></header>
+</style><section id="guide" class="panel" style="padding:20px"><h2>过河死 · 请用浏览器打开</h2><p>如果一直看到这段文字，游戏没有启动。请在 Safari 或其他浏览器中打开本站，并允许网页运行 JavaScript。</p></section><style>
+#raceEntry{display:flex;align-items:center;width:100%;margin:15px 0 0;gap:13px;text-align:left;background:#163e43;color:#fff5df;padding:12px 16px;font-size:20px}
+#raceEntry:enabled:hover{background:#205458}#raceEntry small{display:block;font-weight:400;color:#bfe4d7;font-size:13px;margin-top:3px}#raceEntry b{color:#ffc863;white-space:nowrap;font-size:16px}
+#raceEntry svg{width:52px;flex:none;image-rendering:pixelated}
+body[data-view=race] #scene,body[data-view=race] footer,body[data-view=race] header span{display:none}
+body[data-view=race] main{max-width:730px}
+#track{width:100%;height:auto;touch-action:none}
+#dash{margin-top:15px}#dash .row{justify-content:space-between}
+#raceBar{display:flex;gap:6px;justify-content:space-around;padding:12px 4px;color:#fff6df;background:#202d3c;font-size:15px;align-items:center;font-weight:700}
+#raceBar b{color:#ff8972;letter-spacing:2px}#raceBar em{color:#ffd263;font-style:normal}
+#meter{height:6px;background:#20404b}#meter div{height:100%;background:#fabe4f}
+#commands{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
+#commands button{font-size:21px;height:80px;touch-action:none;user-select:none;-webkit-touch-callout:none}
+#commands small{display:block;margin-top:4px;font-weight:400}
+#message{padding:15px 17px;margin:15px 0;line-height:1.65}
+#message h2{margin:0 0 8px;font-size:19px}#message p{margin:10px 0}#message button{display:block;width:100%;margin:10px 0;font-size:16px;min-height:48px}
+#message .answer{text-align:left}#message .yes:disabled{background:#bdebd4}#message .no:disabled{background:#ffc2a9}
+#message .chosen{background:#ffcf68}#message #go{background:#ffbd49;font-size:18px}
+@media(max-width:440px){#raceEntry{padding:10px;gap:8px;font-size:18px}#raceEntry small{font-size:12px}#raceEntry svg{width:40px}#raceBar{font-size:13px}#dash{margin-top:6px}}
+@media(orientation:landscape) and (max-height:520px){body[data-view=race] main{max-width:100%}body[data-view=race] header{margin:0 0 6px}#dash{display:grid;grid-template-columns:55% 1fr;gap:12px;align-items:start}#message,#commands{margin-top:0}#raceBar{padding:5px 0}#commands button{height:100px}}
+</style>
+<main hidden><header><h1>过河死</h1><span>中国近现代史纲要</span><nav><button id="home" class="action" onclick="home()">首页</button><button id="coverage"></button><button id="learn" class="action">备考中心</button><button id="map">关卡地图</button><button id="book">错题本</button><button id="sound">音效开</button></nav></header>
 <section class="panel" id="scene"><span id="flash"></span><div class="row bar"><b class="gold" id="lv"></b><b id="name"></b><small id="year"></small><div class="end heart" id="life"></div></div><canvas width="480" height="116" id="river" aria-label="渡河进度动画"></canvas></section>
 <div id="hub"></div><article class="panel" id="quiz"><div class="row"><b class="tag" id="type"></b><small id="tip"></small><strong class="end" id="count"></strong></div><h2 id="question"></h2><div id="opts"></div><div id="result" class="row" aria-live="polite"></div></article>
 <footer><span id="hint">答对前进一段，失去三颗心就要重闯本关。</span><button id="help">玩法与资料 ↗</button></footer></main><dialog id="modal"><div class="row"><strong id="title"></strong><button class="end" onclick="this.closest('dialog').close()">关闭 ×</button></div><div id="body"></div></dialog>
@@ -522,7 +543,7 @@ function report(logs){let bad=logs.filter(l=>!l.ok)
 pop('本轮答对 '+(logs.length-bad.length)+' / '+logs.length+' 题',data.map((g,i)=>{let a=logs.filter(l=>bank[l.id].i===i);return a.length?'<div class="row score">'+chapter(i)+'<b class="end">'+a.filter(l=>l.ok).length+' / '+a.length+'</b></div>':''}).join('')+'<h3>错题解析</h3>'+(bad.length?'<button class="action" onclick="practice(['+bad.map(l=>l.id)+'])">重练本卷错题</button>':'全部答对！')+bad.map(l=>item(l.id,l)).join('')+'<h3>答对的题</h3>'+logs.filter(l=>l.ok).map(l=>item(l.id,l)).join(''))}
 let view='home',lastPoint=0
 s.read??={};s.pins??={};s.topic??=0
-function page(v){
+function page(v){cancelAnimationFrame(frame);
 view=v;$('modal').close();document.body.dataset.view=v
 $('hub').hidden=v==='quiz';$('quiz').hidden=v!=='quiz';$('scene').hidden=v==='study'
 $('map').hidden=v!=='quiz';$('book').hidden=v!=='quiz';$('home').hidden=v==='home'
@@ -532,11 +553,181 @@ window.scrollTo(0,0)}
 function icon(i){
 let path=['M3 5h7l2 2 2-2h7v14h-7l-2 2-2-2H3z M12 7v14 M6 9h3m-3 4h3m6-4h3m-3 4h3','M6 22V2m0 2h13l-3 5 3 5H6','M4 5h16v15H4z M7 9h2m3 0h5M7 13h2m3 0h5M7 17h2m3 0h5','M4 4h16v18H4z M9 2h6v4H9zM8 13l3 3 5-6','M5 3h14v18H5zM9 8l6 6m0-6-6 6','M4 20v-6h4v6zm6 0V9h4v11zm6 0V4h4v16z'][i]
 return '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="'+path+'"/></svg>'}
+
+const banner='<button id="raceEntry" onclick="raceStart()"><svg viewBox="0 0 36 30" fill="#ffc557"><path d="M0 7h6v2H0zm4 6h8v2H4zm-4 6h8v2H0zM21 1h6v6h-6zm-6 7h10v4h4V9h4v7H22v-3h-2v4h6v10h-4v-6h-6l-6 7H3v-4h5l6-8v-4h-4V9h5z"/><path fill="#ff6544" d="M3 2h10v3h9v4H12V6H3z"/></svg><span>飞跃长桥<small>跑酷挑战 · 二段跳 · 滑铲</small></span><b class="end">开跑 →</b></button>'
+let race,frame=0,prev=0
+function raceStart(){
+ cancelAnimationFrame(frame);page('race')
+ $('hub').innerHTML='<div id="dash"><div class="panel"><div id="raceBar"></div><div id="meter"><div id="fill"></div></div><canvas id="track" width="384" height="208" aria-label="长桥跑道，点击跳跃，下滑滑铲"></canvas></div><div><div id="commands" hidden><button id="duck">↓ 滑铲<small>躲横梁 · S</small></button><button id="leap" class="action">↑ 跳跃<small>再点二段跳 · 空格</small></button></div><div id="message" class="panel"></div></div></div>'
+ race={stage:0,life:3,score:0,coins:0,shield:0,combo:0,good:0,dist:0,y:0,vy:0,jumps:0,slide:0,mode:'intro',trail:[],time:0,hit:0,info:'',ttl:0,questions:shuffle(ids).slice(0,5),results:[],ctx:$('track').getContext('2d')}
+ let startY
+ $('track').onpointerdown=e=>{startY=e.clientY;$('track').setPointerCapture(e.pointerId)}
+ $('track').onpointerup=e=>moveRunner(e.clientY-startY>20)
+ for(let id of ['duck','leap']){
+ let el=$(id);el.onpointerdown=e=>{e.preventDefault();moveRunner(id==='duck')};el.onclick=e=>{if(!e.detail)moveRunner(id==='duck')}}
+ layoutRace();paintRace()
+ racePanel('<div class="row"><h2>飞跃长桥</h2><b>最高 '+(s.raceBest||0)+' 分</b></div>越过木箱，滑过横梁，沿金币路线跑完 500 米。每 100 米停下来答一题，答对得护盾，答错或撞障碍扣一颗心。<button id="go" onclick="runNow()">开始冲刺 →</button><small>点画面跳跃，再点二段跳。下滑或按滑铲键俯身。</small>')
+}
+function layoutRace(){
+ let a=race;a.speed=144+a.stage*18;a.items=[];a.cash=[]
+ for(let j=0;j<5;j++){
+ let x=222+j*245+(j?Math.random()*40:0),high=j===0?false:j===1?true:Math.random()<.42
+ let w=high?46:24+(a.stage>1&&j>1&&Math.random()<.5?20:0)
+ a.items.push({x,w,high})
+ for(let k=-2;k<=2;k++)a.cash.push({x:x+w/2+k*20,h:high?9:67-k*k*10})
+ }
+}
+function racePanel(html){
+ $('message').innerHTML=html;$('commands').hidden=race.mode!=='run'
+}
+function runNow(){
+ let a=race;a.mode='run';racePanel('<div class="row"><b>第 '+(a.stage+1)+' / 5 段</b><button style="width:auto;margin:0" onclick="pauseRace()">Ⅱ 暂停</button></div><p>木箱上方的金币提示起跳位置。低处一排金币提示滑铲。</p><small>键盘可用 ↑ 跳跃、↓ 滑铲、P 暂停。</small>')
+ window.scrollTo(0,0);prev=performance.now();cancelAnimationFrame(frame);frame=requestAnimationFrame(tickRace)
+}
+function pauseRace(){
+ if(view!=='race'||race.mode!=='run')return
+ cancelAnimationFrame(frame);race.mode='paused';racePanel('<h2>已暂停</h2><button id="go" onclick="runNow()">继续冲刺</button><button onclick="raceStart()">重新开始</button>')}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseRace()})
+window.addEventListener('blur',pauseRace)
+document.addEventListener('keydown',e=>{
+ if(view!=='race'||e.repeat||e.altKey||e.ctrlKey)return
+ if(e.code==='KeyP'){if(race.mode==='paused')runNow();else pauseRace();return}
+ if(race.mode!=='run')return
+ if(['Space','ArrowUp','ArrowDown','KeyW','KeyS'].includes(e.code)){e.preventDefault();moveRunner(['ArrowDown','KeyS'].includes(e.code))}})
+function toneRace(hz,d=.07){
+ if(!s.audio)return
+ try{ac??=new AudioContext();if(ac.state==='suspended')ac.resume();let o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=hz;o.connect(g).connect(ac.destination);g.gain.value=.078;g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.start();o.stop(ac.currentTime+d)}catch{}}
+function moveRunner(duck){
+ let a=race;if(view!=='race'||a.mode!=='run')return
+ if(duck){a.slide=.72;a.vy=-520;toneRace(180)}
+ else if(a.jumps<2){a.slide=0;a.vy=a.jumps?296:351;a.jumps++;toneRace(360+a.jumps*150,.12);dust(73,161-a.y,'#fff2b1',7)}}
+function dust(x,y,color,n){for(let i=0;i<n;i++)race.trail.push({x,y,vx:-Math.random()*110,vy:-Math.random()*95,ttl:.15+Math.random()*.25,color})}
+function alertRace(t){race.info=t;race.ttl=.8}
+function tickRace(t){
+ if(view!=='race'||race.mode!=='run')return
+ let d=Math.min(.05,(t-prev)/1000);prev=t
+ while(d>0&&race.mode==='run'){let step=Math.min(d,.01);advanceRace(step);d-=step}
+ paintRace()
+ if(race.mode==='run')frame=requestAnimationFrame(tickRace)
+}
+function advanceRace(dt){
+ let a=race;a.dist+=dt*a.speed;a.time+=dt;a.slide=Math.max(0,a.slide-dt);a.hit-=dt;a.ttl-=dt
+ a.y+=a.vy*dt-450*dt*dt;a.vy-=900*dt
+ if(a.y<=0){a.y=0;a.vy=0;a.jumps=0}
+ if(!a.y&&Math.random()<dt*18)dust(61,163,'#ffdf95',1)
+ a.trail=a.trail.filter(p=>{p.x+=dt*p.vx;p.y+=dt*p.vy;p.vy+=350*dt;return (p.ttl-=dt)>0})
+ let h=a.slide?14:32
+ for(let o of a.items){
+ let x=o.x-a.dist
+ if(o.done)continue
+ if(x<80&&x+o.w>65&&(o.high?a.y+h>20&&a.y<180:a.y<24)){
+ o.done=true;a.hit=.32;a.combo=0;dust(80,149,'#ff6641',15)
+ if(a.shield){a.shield=0;alertRace('护盾抵挡！')}else{a.life--;alertRace('生命 −1')}
+ toneRace(120,.23);if(!a.life){endRace();return}
+ }else if(x+o.w<=65){o.done=true;a.combo++;a.score+=25*Math.min(4,a.combo);alertRace(a.combo+' 连避  +'+25*Math.min(4,a.combo))}
+ }
+ for(let p of a.cash)if(!p.got&&Math.abs(p.x-a.dist-72)<14&&p.h>=a.y-8&&p.h<a.y+h+8){
+ p.got=true;a.coins++;a.score+=10;toneRace(810+60*(a.coins%5));dust(75,164-p.h,'#ffdf48',6)}
+ if(a.dist>=1400){a.dist=1400;raceAsk()}
+}
+function raceAsk(){
+ let a=race,q=bank[a.questions[a.stage]];a.mode='ask';a.picks=[]
+ let opts=q.type==='判断'?q.opts:shuffle(q.opts)
+ racePanel('<b class="tag">'+(a.stage+1)*100+' 米 · '+q.type+'题</b><p><b>'+q.text+'</b></p><div id="rAnswers"></div><div id="rFeedback" aria-live="polite"></div>')
+ opts.forEach((v,i)=>{
+ let b=document.createElement('button');b.className='answer';b.textContent='ABCD'[i]+'　'+v
+ b.onclick=()=>{if(a.mode!=='ask')return
+ if(q.type!=='多选'){a.picks=[v];grade();return}
+ b.classList.toggle('chosen');a.picks=a.picks.includes(v)?a.picks.filter(z=>z!==v):a.picks.concat(v);$('checkRace').disabled=!a.picks.length}
+ $('rAnswers').append(b)})
+ if(q.type==='多选'){let b=document.createElement('button');b.id='checkRace';b.className='action';b.disabled=true;b.textContent='确认全部选项';b.onclick=grade;$('rAnswers').append(b)}
+ function grade(){
+ if(a.mode!=='ask')return;a.mode='graded'
+ let ok=q.ans.length===a.picks.length&&q.ans.every(v=>a.picks.includes(v))
+ let l={id:q.id,ok,pick:a.picks};record(l);a.results.push(l)
+ if(ok){a.shield=1;a.good++;a.score+=150}else{a.life--;a.combo=0}
+ beep(ok);save();paintRace()
+ $('checkRace')?.remove()
+ Array.from($('rAnswers').children).forEach((b,i)=>{b.disabled=true;if(q.ans.includes(opts[i]))b.classList.add('yes');else if(a.picks.includes(opts[i]))b.classList.add('no')})
+ $('rFeedback').innerHTML='<b>'+(ok?'答对了！护盾就绪 · +150 分':'生命 −1 · 正解为 '+q.ans.join('、'))+'</b><p>'+q.why+'</p><button id="go" onclick="nextLeg()">'+(a.stage===4||!a.life?'查看战绩':'下一段 · 加速 →')+'</button>'
+ $('go').scrollIntoView({block:'nearest'})}
+}
+function nextLeg(){let a=race;if(!a.life||a.stage===4)return endRace()
+ a.stage++;a.dist=a.y=a.vy=a.jumps=a.slide=a.ttl=0;a.trail=[];layoutRace();runNow()}
+function meters(){return race.stage*100+Math.floor(race.dist/14)}
+function endRace(){
+ let a=race;a.mode='over';let best=a.score>(s.raceBest||0);s.raceBest=Math.max(a.score,s.raceBest||0);save()
+ racePanel('<h2>'+(a.life?'成功过桥！':'挑战结束')+' · '+a.score+' 分</h2><b>'+(best?'刷新纪录！':'个人最高 '+s.raceBest+' 分')+'</b><p>跑过 '+meters()+' 米　金币 '+a.coins+' 枚　答对 '+a.good+' / '+a.results.length+' 题</p><button id="go" onclick="raceStart();runNow()">再跑一次</button>'+(a.results.length?'<button onclick="report(race.results)">回看本局答题</button>':'')+'<button onclick="home()">回到首页</button>')
+ window.scrollTo(0,0)
+}
+function paintRace(){
+ let a=race,c=a.ctx,d=a.dist+1400*a.stage,t=a.time
+ let B=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))},dark='#1c273d',gold='#ffcf53',white='#fff9cc'
+ let grad=c.createLinearGradient(0,0,0,147)
+ grad.addColorStop(0,['#ed7454','#bb637f','#62478a','#243458','#122741'][a.stage]);grad.addColorStop(1,['#ffeda0','#ffd486','#ffab86','#ef9177','#539ea6'][a.stage]);B(0,0,384,208,grad)
+ if(a.stage>=2)for(let j=1;j<60;j++)B((j*53)%384,(j*j*7)%75,1,1,white)
+ for(let j=-25;j<=25;j++){let w=Math.round(Math.sqrt(625-j*j));B(271-w,64-j+a.stage*6,w*2,1,white)}
+ for(let j=0;j<25;j++)B(420-((j*73+d*.05)%510),22+j*41%80,20+j%6*9,2,'#ffe6b069')
+ for(let i=0;i<3;i++)for(let x=0;x<384;x+=2){let u=x+d*[.075,.18,.33][i];let h=(3-i)*13+Math.sin(u*.028+i)*11+Math.cos(u*.069)*6+Math.sin(u*.18)*2;B(x,133-h,2,h+2,['#a6616ba0','#634561b5','#33445b'][i])}
+ for(let j=0;j<2;j++){
+ let x=420-((d*.4+j*303+74)%606)
+ B(x-2,51,3,80,dark)
+ for(let k=0;k<5;k++){
+ let w=7+k*2,y=62+13*k;B(x-w,y,w*2,13,dark)
+ for(let m=0;m<4;m++)B(x-w-2*m,y+m,w*2+4*m,2,dark)
+ for(let m=-1;m<2;m++)B(x+5*m,y+7,2,4,gold)
+ }}
+ B(0,132,384,76,'#29717c')
+ for(let i=0;i<73;i++)B(400-(d*.48+i*97)%440,133+i*23%75,5+i%8*3,2,i%3?'#94c7af':'#ffc579')
+ for(let j=0;j<7;j++){let x=96*j-d%96;B(x,166,14,42,dark);B(x-5,175,24,10,'#693e39');B(x,144,5,20,'#603e3b');B(x-1,142,7,3,gold)}
+ B(0,149,384,3,'#714438');B(0,164,384,15,dark);B(0,164,384,3,'#ffd888');B(0,167,384,5,'#b3623c')
+ for(let j=0;j<22;j++)B(j*20-d%20,164,2,8,'#794334')
+ let gate=1472-a.dist
+ B(gate,64,5,100,dark);B(gate+4,66,41,23,red);B(gate+4,67,40,2,gold)
+ for(let o of a.items){
+ let x=o.x-a.dist,w=o.w;if(x>390||x+w<0)continue
+ if(o.high){
+ for(let k of [5,w-7]){B(x+k,0,3,109,dark);for(let j=0;j<100;j+=10)B(x+k-1,j,5,2,gold)}
+ B(x,94,w,50,dark);B(x+3,97,w-6,44,'#b73827');B(x+4,99,w-8,3,gold);B(x+4,136,w-8,3,gold)
+ for(let i=0;i<10;i++){B(x+w/2-i-2,126-i,4,4,white);B(x+w/2+i-2,126-i,4,4,white)}
+ B(x+w/2-2,106,4,20,white)
+ }else{
+ B(x,140,w,24,dark);B(x+2,142,w-4,20,'#984322')
+ for(let i=0;i<18;i++){let u=i*(w-8)/18;B(x+2+u,143+i,4,1,'#ffad4c');B(x+2+u,160-i,4,1,'#ffad4c')}
+ B(x+2,142,w-4,3,gold);B(x+2,159,w-4,3,'#d78041')
+ }}
+ for(let p of a.cash){
+ let x=p.x-a.dist,y=164-p.h+Math.sin(t*6+x/15)*2;if(p.got||x>396||x<0)continue
+ B(x-5,y-6,10,12,'#9b4c20');B(x-6,y-4,12,8,'#9b4c20');B(x-4,y-5,8,10,gold);B(x-5,y-3,10,6,gold);B(x-2,y-4,3,6,white);B(x+2,y,1,4,'#e18b14')}
+ for(let p of a.trail)B(p.x,p.y,3,3,p.color)
+ B(57,162,29,2,'#492c35')
+ c.save();c.translate(72,Math.round(164-a.y))
+ if(a.shield){c.beginPath();c.arc(0,-18,25,0,Math.PI*2);c.strokeStyle='#6fffe8';c.lineWidth=2;c.stroke();c.fillStyle='#52ffe836';c.fill()}
+ let stride=a.y?5:Math.sin(t*22)*8,skin='#ffc790'
+ if(a.slide){B(-17,-8,34,7,dark);B(11,-4,9,4,white);B(-11,-13,17,9,'#127870');B(2,-15,12,10,dark);B(7,-12,7,5,skin);B(-25,-13,28,3,red)}
+ else{
+ for(let j of [-1,1]){
+ let dx=stride*j,dy=dx<0?-4:0;B(-3,-14,6,6,dark)
+ for(let k=0;k<9;k++)B(-3+dx*k/9,-11+k+dy*k/9,5,4,dark)
+ B(dx-3,-4+dy,8,4,white);B(dx-3,-1+dy,8,1,red)}
+ let bob=a.y?0:Math.round(Math.cos(t*44));c.translate(0,bob)
+ B(-6,-23,14,14,dark);B(-4,-22,10,11,'#168d86');B(-4,-14,11,2,gold)
+ B(-3,-19,5,7,dark);B(-2-stride*.6,-15,5,5,skin)
+ B(-4,-34,16,12,dark);B(-7,-32,5,6,dark);B(4,-30,9,7,skin);B(9,-30,2,4,dark)
+ B(-9,-34,24,3,'#f59f39');B(-4,-37,14,3,gold);B(0,-39,6,2,white)
+ for(let k=0;k<30;k++)B(6-k,-24+Math.sin(t*14-k*.28)*k*.13,1,4,red)}
+ c.restore()
+ if(a.hit>0)B(0,0,384,208,'#ff583425')
+ if(a.ttl>0||a.shield){c.font='bold 13px sans-serif';c.fillStyle=dark;c.fillText(a.ttl>0?a.info:'◆ 护盾',10,21)}
+ let bar='<b>'+'♥'.repeat(a.life)+'♡'.repeat(3-a.life)+'</b><span>'+meters()+' m</span><em>● '+a.coins+'</em><span>'+a.score+' 分</span>'
+ if(a.lastBar!==bar){$('raceBar').innerHTML=bar;a.lastBar=bar;$('fill').style.width=meters()/5+'%'}
+}
+
 function home(){
 page('home')
 let read=Object.keys(s.read).length,stars=Object.keys(s.best).length,ex=s.runs.模拟,adv=s.runs.闯关,done=Object.keys(s.stats).length
 let modes=[['系统学习',read+' / 50 节已读','study(s.topic)','#86cfc0'],['渡河闯关',stars+' / 80 关已过','adventure()','#ffc65b'],['专项练习','按章节、题型或未答题练习','learn()','#abd4ef'],['模拟考试',ex?.q.length?'继续试卷 · 剩 '+ex.q.length+' 题':'50 题 · 100 分 · 交卷后解析','examMenu()','#c7b7ea'],['错题重练',wrong().length+' 道待练 · 连对两次归档','book()','#ffa58c'],['学习记录',done+' / 400 题已练','stats()','#c5d98c']]
-$('hub').innerHTML='<div class="row heading"><h2>选择模式</h2><small class="end">'+(s.streakBest?'最高连对 '+s.streakBest+' 题':'10 章 · 50 节 · 400 题')+'</small></div><div class="modes">'+modes.map(([name,tip,action,color],i)=>'<button onclick="'+action+'"><i style="background:'+color+'">'+icon(i)+'</i><span>'+name+'<small>'+tip+'</small></span><b class="end">›</b></button>').join('')+'</div><div class="resume row"><span>'+(r.logs.length||done?'最近答题 · '+r.mode+'　'+(r.total-r.q.length)+' / '+r.total:'初次学习建议从「国门与通商」开始')+'</span><button class="end action" onclick="'+(r.logs.length||done?'switchTo(r)':'study(0)')+'">'+(r.logs.length||done?'继续答题':'开始学习')+' →</button></div>'
+$('hub').innerHTML=banner+'<div class="row heading"><h2>选择模式</h2><small class="end">'+(s.streakBest?'最高连对 '+s.streakBest+' 题':'10 章 · 50 节 · 400 题')+'</small></div><div class="modes">'+modes.map(([name,tip,action,color],i)=>'<button onclick="'+action+'"><i style="background:'+color+'">'+icon(i)+'</i><span>'+name+'<small>'+tip+'</small></span><b class="end">›</b></button>').join('')+'</div><div class="resume row"><span>'+(r.logs.length||done?'最近答题 · '+r.mode+'　'+(r.total-r.q.length)+' / '+r.total:'初次学习建议从「国门与通商」开始')+'</span><button class="end action" onclick="'+(r.logs.length||done?'switchTo(r)':'study(0)')+'">'+(r.logs.length||done?'继续答题':'开始学习')+' →</button></div>'
 save()}
 function adventure(){
 let a=s.runs.闯关
@@ -584,7 +775,7 @@ home()
 $('help').onclick=()=>pop('玩法与资料','<p>每章含六关基础题和两关拓展题。前60关按章节顺序排列，61至80关为新增关卡。多选题要选全，漏选、错选均不得分。答错的题会排到队尾，五题全对即可过河。每关重新获得三颗心，过关时剩余的心数就是本关成绩。</p><p>可按 A 至 D 或数字 1 至 4 作答，按回车继续。进度保存在当前浏览器中。</p><b>出题参考 · 联网查看</b><a target="_blank" href="https://marxism.hainanu.edu.cn/info/1283/8382.htm">海南大学 · 中国近现代史纲要</a><a target="_blank" href="https://www.12371.cn/2021/06/28/ARTI1624828749818652.shtml">中国共产党一百年大事记</a><a target="_blank" href="https://www.12371.cn/special/cidian/20dbg/">党的二十大报告 · 学习词典</a>')
 const c=$('river').getContext('2d'),ink='#202d3c',sun='#fff4b0',red='#ef4832',R=(x,y,w,h,f)=>{c.fillStyle=f;c.fillRect(Math.round(x),Math.round(y),Math.round(w),h)}
 let pos=progress()
-function draw(){if(view==='study'||document.hidden)return;
+function draw(){if(view==='study'||view==='race'||document.hidden)return;
 let t=performance.now()/700,seed=31,rand=()=> (seed=seed*16807%2147483647)/2147483647
 let sky=c.createLinearGradient(0,0,0,60);sky.addColorStop(0,'#ec8d69');sky.addColorStop(1,'#ffe398');R(0,0,480,60,sky)
 for(let j=-19;j<=19;j++){let w=Math.round(Math.sqrt(361-j*j));R(255-w,30+j,w*2,1,sun)}
