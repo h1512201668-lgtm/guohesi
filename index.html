@@ -50,7 +50,10 @@ footer{gap:6px;font-size:12px}footer button{flex:none;font-size:13px}
 body[data-view=race] #scene,body[data-view=race] footer,body[data-view=race] header span{display:none}
 body[data-view=race] main{max-width:490px}
 body[data-view=race] header{margin-bottom:10px}
-body[data-view=race] h1{font-size:27px}
+body[data-view=race] h1{font-size:25px}
+body[data-view=race] nav{gap:5px;width:auto}
+body[data-view=race] nav button{padding:6px 8px;font-size:13px}
+@media(max-width:355px){body[data-view=race] h1{font-size:20px}}
 #stream{display:block;width:100%;height:clamp(195px,42svh,495px);image-rendering:pixelated}
 #boatHud{display:flex;align-items:center;justify-content:space-between;background:#1b303a;color:#fff9df;padding:9px 12px;font-weight:bold;font-size:15px}
 #boatHp{color:#ff7868;letter-spacing:3px;font-size:19px}
@@ -72,7 +75,7 @@ body[data-view=race] h1{font-size:27px}
 @media(orientation:landscape) and (max-height:550px){body[data-view=race] main{max-width:960px}body[data-view=race] #hub{display:grid;grid-template-columns:36% 1fr;gap:12px;align-items:start}#boatTask{margin:0}#stream{height:62svh}#boatHud{font-size:12px;padding:6px}#boatHp{font-size:14px}}
 </style>
 
-<main hidden><header><h1>过河死</h1><span>中国近现代史纲要</span><nav><button id="home" class="action" onclick="home()">首页</button><button id="coverage"></button><button id="learn" class="action">备考中心</button><button id="map">关卡地图</button><button id="book">错题本</button><button id="sound">音效开</button></nav></header>
+<main hidden><header><h1>过河死</h1><span>中国近现代史纲要</span><nav><button id="home" class="action" onclick="home()">首页</button><button id="coverage"></button><button id="learn" class="action">备考中心</button><button id="map">关卡地图</button><button id="book">错题本</button><button id="music" hidden onclick="musicClick()">♫ 选曲</button><button id="sound">音效开</button></nav></header>
 <section class="panel" id="scene"><span id="flash"></span><div class="row bar"><b class="gold" id="lv"></b><b id="name"></b><small id="year"></small><div class="end heart" id="life"></div></div><canvas width="480" height="116" id="river" aria-label="渡河进度动画"></canvas></section>
 <div id="hub"></div><article class="panel" id="quiz"><div class="row"><b class="tag" id="type"></b><small id="tip"></small><strong class="end" id="count"></strong></div><h2 id="question"></h2><div id="opts"></div><div id="result" class="row" aria-live="polite"></div></article>
 <footer><span id="hint">答对前进一段，失去三颗心就要重闯本关。</span><button id="help">玩法与资料 ↗</button></footer></main><dialog id="modal"><div class="row"><strong id="title"></strong><button class="end" onclick="this.closest('dialog').close()">关闭 ×</button></div><div id="body"></div></dialog>
@@ -551,7 +554,7 @@ function report(logs){let bad=logs.filter(l=>!l.ok)
 pop('本轮答对 '+(logs.length-bad.length)+' / '+logs.length+' 题',data.map((g,i)=>{let a=logs.filter(l=>bank[l.id].i===i);return a.length?'<div class="row score">'+chapter(i)+'<b class="end">'+a.filter(l=>l.ok).length+' / '+a.length+'</b></div>':''}).join('')+'<h3>错题解析</h3>'+(bad.length?'<button class="action" onclick="practice(['+bad.map(l=>l.id)+'])">重练本卷错题</button>':'全部答对！')+bad.map(l=>item(l.id,l)).join('')+'<h3>答对的题</h3>'+logs.filter(l=>l.ok).map(l=>item(l.id,l)).join(''))}
 let view='home',lastPoint=0
 s.read??={};s.pins??={};s.topic??=0
-function page(v){cancelAnimationFrame(frame);
+function page(v){cancelAnimationFrame(frame);song.pause();song.playbackRate=1;$('music').hidden=v!=='race';musicLabel();
 view=v;$('modal').close();document.body.dataset.view=v
 $('hub').hidden=v==='quiz';$('quiz').hidden=v!=='quiz';$('scene').hidden=v==='study'
 $('map').hidden=v!=='quiz';$('book').hidden=v!=='quiz';$('home').hidden=v==='home'
@@ -565,12 +568,74 @@ return '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="curr
 
 const banner='<button id="raceEntry" onclick="raceStart()"><svg viewBox="0 0 36 40"><path fill="#ffcb65" d="M18 0L28 13 26 34 18 39 10 34 8 13Z"/><path fill="#9d4a26" d="M18 6L25 15 23 31 18 35 13 31 11 15Z"/><path stroke="#fff3c8" stroke-width="3" d="M2 27L16 16M34 27L20 16"/><circle cx="18" cy="19" r="6" fill="#ffe097"/></svg><span>激流抢答<small>自动划船 · 5 秒答对避险</small></span><b class="end">出发 →</b></button>'
 let frame=0,race
+const song=new Audio()
+song.loop=true
+song.preservesPitch=true
+let trackName='',trackURL='',musEnabled=true,loadingSong=false
+song.volume=s.bgmLevel??0.42
+function trackStore(file){
+ return new Promise((resolve,reject)=>{
+ const req=indexedDB.open('guohesiMusic',1)
+ req.onupgradeneeded=()=>req.result.createObjectStore('local')
+ req.onerror=()=>reject(req.error)
+ req.onsuccess=()=>{
+ const db=req.result,tx=db.transaction('local',file===undefined?'readonly':'readwrite'),st=tx.objectStore('local')
+ let op=file===undefined?st.get('track'):file?st.put(file,'track'):st.delete('track')
+ tx.oncomplete=()=>{db.close();resolve(op.result)}
+ tx.onabort=()=>{db.close();reject(tx.error)}
+ }})
+}
+function useTrack(file){
+ song.pause()
+ if(trackURL)URL.revokeObjectURL(trackURL)
+ trackName=file?.name||'';trackURL=file?URL.createObjectURL(file):''
+ if(file)song.src=trackURL
+ else{song.removeAttribute('src');song.load()}
+ musicLabel()
+}
+function musicLabel(){
+ $('music').textContent=!trackURL?'♫ 选曲':musEnabled?'♫ 开':'♫ 关'
+ if($('songName'))$('songName').textContent=trackName||'尚未选择音乐'
+ if($('muteSong'))$('muteSong').textContent=musEnabled?'关闭音乐':'开启音乐'
+}
+function musicPanel(){
+ pop('背景音乐','<p id="songName" style="overflow-wrap:anywhere"></p><input type="file" id="pickSong" accept="audio/*,.mp3,.m4a,.wav"><p>选择你有权使用的音频，开始划船后循环播放。最后 2 秒会稍微加速，音乐不会上传。</p><label>音乐音量<input type="range" id="gainSong" min="0" max="100" style="width:100%;padding:0"></label><p><label><input type="checkbox" id="keepSong" style="width:auto"> 在此浏览器记住这首歌</label></p><div class="actions"><button id="listen">试听</button><button id="muteSong"></button><button id="removeSong">移除</button></div><small id="songInfo"></small>')
+ musicLabel()
+ $('keepSong').checked=!!s.keepSong
+ $('gainSong').value=Math.round((s.bgmLevel??.42)*100)
+ $('gainSong').oninput=e=>{s.bgmLevel=e.target.value/100;song.volume=s.bgmLevel;save()}
+ function persist(){
+ s.keepSong=$('keepSong').checked;save()
+ trackStore(s.keepSong?chosenTrack:null).catch(()=>{if($('songInfo'))$('songInfo').textContent='浏览器无法保存音乐，下次请重新选择。'})
+ }
+ $('keepSong').onchange=persist
+ $('pickSong').onchange=e=>{let f=e.target.files[0];if(!f)return;loadingSong=true;musEnabled=true;chosenTrack=f;useTrack(f);$('listen').textContent='试听';$('songInfo').textContent='已选好，关闭窗口后即可开船。';persist()}
+ $('removeSong').onclick=()=>{loadingSong=true;chosenTrack=null;useTrack(null);$('pickSong').value='';$('keepSong').checked=false;$('listen').textContent='试听';persist()}
+ $('listen').onclick=()=>{if(!trackURL){$('pickSong').click();return}if(song.paused){musEnabled=true;musicLabel();playMusic();$('listen').textContent='暂停'}else{song.pause();$('listen').textContent='试听'}}
+ $('muteSong').onclick=()=>{musEnabled=!musEnabled;if(!musEnabled){song.pause();$('listen').textContent='试听'}musicLabel()}
+ $('modal').addEventListener('close',()=>{if(!racing())song.pause()},{once:true})
+}
+function racing(){return view==='race'&&race&&['ask','resolve'].includes(race.state)}
+function playMusic(){
+ if(!trackURL||!musEnabled||document.hidden)return
+ song.play().catch(e=>{if(e.name==='AbortError')return;musEnabled=false;musicLabel();if($('songInfo'))$('songInfo').textContent='无法播放，请尝试 MP3 或 M4A 文件。'})
+}
+function musicClick(){
+ if(!racing())return musicPanel()
+ if(!trackURL)return
+ musEnabled=!musEnabled;musicLabel();if(musEnabled)playMusic();else song.pause()
+}
+let chosenTrack=null
+if(s.keepSong)trackStore().then(f=>{if(f&&!loadingSong){chosenTrack=f;useTrack(f)}}).catch(()=>{})
+document.addEventListener('visibilitychange',()=>{if(document.hidden)song.pause();else if(racing())playMusic()})
+
+
 function raceStart(){
  page('race')
  $('hub').innerHTML='<div id="sail" class="panel"><div id="boatHud"><span id="boatHp"></span><span id="buoy"></span><span id="boatScore"></span></div><canvas id="stream" aria-label="小船向上游前进，答对自动避开障碍"></canvas><div id="splashNote" role="status"></div></div><div class="panel" id="boatTask"></div>'
  let pool=shuffle(ids.filter(i=>bank[i].type!=='多选'&&bank[i].text.length<=39&&bank[i].opts.every(x=>x.length<=15)))
  race={state:'intro',pool:pool.slice(0,10),logs:[],hp:3,n:0,score:0,flow:0,dir:1,ctx:$('stream').getContext('2d'),last:performance.now()}
- $('boatTask').innerHTML='<div class="row"><b class="tag">激流抢答</b><b class="end">最高 '+(s.boatBest||0)+' 分</b></div><h2>十道险滩，三颗心</h2>小船自动向前划。每遇一处障碍，你有 <b>5 秒</b>回答单选题或判断题。答对绕开并得 100 分，答错或超时撞船扣一颗心。<button class="wide action" onclick="beginBoat()">开始划船 →</button>'
+ $('boatTask').innerHTML='<div class="row"><b class="tag">激流抢答</b><b class="end">最高 '+(s.boatBest||0)+' 分</b></div><h2>十道险滩，三颗心</h2>小船自动向前划。每遇一处障碍，你有 <b>5 秒</b>回答单选题或判断题。答对绕开并得 100 分，答错或超时撞船扣一颗心。<button class="wide action" onclick="beginBoat()">开始划船 →</button><button class="wide" onclick="musicPanel()">♫ 选择背景音乐</button>'
  boatHud();boatLoop(performance.now())
 }
 function boatHud(){
@@ -580,6 +645,8 @@ function boatHud(){
  $('boatScore').textContent=a.score+' 分'
 }
 function beginBoat(){
+ $('music').hidden=!trackURL
+ if(race.n===0&&trackURL){song.currentTime=0;playMusic()}
  let a=race,q=bank[a.pool[a.n]]
  a.state='ask';a.dir=Math.random()<.5?-1:1;a.log=null
  $('splashNote').textContent=''
@@ -594,7 +661,7 @@ function beginBoat(){
 function answerBoat(v){
  let a=race;if(view!=='race'||a.state!=='ask')return
  let now=performance.now(),id=a.pool[a.n],q=bank[id],timeout=now>=a.deadline,ok=!timeout&&v===q.ans[0]
- a.state='resolve';a.at=now;a.frac=Math.min(1,(now-a.start)/5000)
+ song.playbackRate=1;a.state='resolve';a.at=now;a.frac=Math.min(1,(now-a.start)/5000)
  a.log={id,ok,timeout,pick:[timeout?'未作答（超时）':v]};a.logs.push(a.log)
  record(a.log)
  if(ok){a.score+=100;s.boatBest=Math.max(s.boatBest||0,a.score)}
@@ -606,7 +673,7 @@ function answerBoat(v){
  Array.from($('choicesBoat').children).forEach((b,i)=>{
  b.disabled=true;b.className=a.opts[i]===q.ans[0]?'yes':!timeout&&a.opts[i]===v?'no':''})
 }
-function finishBoat(){
+function finishBoat(){song.pause();$('music').hidden=false;
  let a=race;a.state='end'
  $('splashNote').textContent=a.hp?'顺利靠岸！':'体力耗尽'
  $('boatTask').innerHTML='<b class="tag">本局战绩</b><h2>'+a.score+' 分 · 避开 '+a.score/100+' 处障碍</h2>答错 '+a.logs.filter(l=>!l.ok&&!l.timeout).length+' 题　超时 '+a.logs.filter(l=>l.timeout).length+' 题<button class="wide action" onclick="raceStart();beginBoat()">再划一次</button><button class="wide" onclick="report(race.logs)">查看本局答案与解析</button><button class="wide" onclick="home()">返回首页</button>'
@@ -623,7 +690,7 @@ function boatLoop(){
  let left=Math.max(0,a.deadline-t)
  $('seconds').textContent=(Math.ceil(left/100)/10).toFixed(1)+' 秒'
  $('timeLeft').style.transform='scaleX('+left/5000+')'
- if(left<2000){$('seconds').style.color='#b13627';$('timeLeft').style.background='#de513b'}
+ if(left<2000){if(trackURL&&song.playbackRate===1)song.playbackRate=1.1;$('seconds').style.color='#b13627';$('timeLeft').style.background='#de513b'}
  if(!left)answerBoat(null)
  }else if(a.state==='resolve'&&t-a.at>=1650){
  if(!a.hp||a.n===9)finishBoat();else{a.n++;beginBoat()}}
