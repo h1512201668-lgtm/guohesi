@@ -68,6 +68,11 @@ body[data-view=race] nav button{padding:6px 8px;font-size:13px}
 #choicesBoat kbd{padding:4px 6px;font-size:14px}
 #choicesBoat button.yes{background:#c6efcb}#choicesBoat button.no{background:#ffd2b9}
 #sail{position:relative}
+#evade{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;width:100%;height:100%;margin:0;padding:0;touch-action:manipulation;background:transparent;border:none;box-shadow:inset 0 0 36px #ffbf3280;transform:none;cursor:pointer}
+#evade span{position:absolute;top:17%;background:#13253a;color:#fff7d2;border:3px solid #ffcb51;box-shadow:0 5px #0e202e;padding:10px 20px;border-radius:12px;font-size:19px;line-height:1.45}
+#evade small{display:block;font-size:14px;color:#ffce55}
+#evade i{display:block;height:5px;background:#ffce55;transform-origin:left;margin-top:6px}
+@media(prefers-reduced-motion:no-preference){#evade span{animation:signal .55s ease-in-out infinite alternate}@keyframes signal{to{transform:scale(1.05)}}}
 #splashNote{position:absolute;left:50%;top:45%;transform:translateX(-50%);background:#15373cee;color:white;padding:8px 13px;border:2px solid #fcdf97;border-radius:6px;font-weight:700;white-space:nowrap;pointer-events:none}
 #splashNote:empty{display:none}
 #boatTask .wide{width:100%;margin-top:12px;min-height:47px;font-size:16px}
@@ -636,10 +641,11 @@ function raceStart(){
  page('race');if(musEnabled&&song.readyState===0){song.preload='auto';song.load()}
  $('hub').innerHTML='<div id="sail" class="panel"><div id="boatHud"><span id="boatHp"></span><span id="buoy"></span><span id="boatScore"></span></div><canvas id="stream" aria-label="小船向上游前进，答对自动避开障碍"></canvas><div id="splashNote" role="status"></div></div><div class="panel" id="boatTask"></div>'
  let pool=shuffle(ids.filter(i=>bank[i].type!=='多选'&&bank[i].text.length<=39&&bank[i].opts.every(x=>x.length<=15)))
- let route=[...shuffle(['龙卷风','漩涡','礁石','浮木']),...shuffle(['漩涡','浮木','龙卷风','礁石'])]
+ let route=shuffle(['龙卷风','漩涡','礁石','浮木','雷暴',...shuffle(['漩涡','浮木','雷暴','礁石']).slice(0,2)])
+ route.splice(2+Math.floor(Math.random()*3),0,'血包')
  route.splice(4+Math.floor(Math.random()*4),0,'海怪防御','海怪反击')
  race={state:'intro',route,pool:pool.slice(0,10),logs:[],hp:3,n:0,score:0,flow:0,dir:1,ctx:$('stream').getContext('2d'),last:performance.now()}
- $('boatTask').innerHTML='<div class="row"><b class="tag">激流抢答</b><b class="end">最高 '+(s.boatBest||0)+' 分</b></div><h2>十道险滩，三颗心</h2>每题 <b>5 秒</b>，答对自动避险 +100 分，答错或超时扣一颗心。<br><b>小心海怪！</b> 连答两题，先防御再反击，失手就沉船。<button class="wide action" onclick="beginBoat()">开始划船 →</button><button class="wide" onclick="musicPanel()">♫ 音乐设置与署名</button>'
+ $('boatTask').innerHTML='<div class="row"><b class="tag">激流抢答</b><b class="end">最高 '+(s.boatBest||0)+' 分</b></div><h2>十道险滩，三颗心</h2>每题 5 秒，答对 +100 分，失误扣一颗心。<br><b>雷暴</b>　答对后 2 秒内再点一下屏幕。<br><b>血包</b>　答对回一颗心，错过不扣血。<br><b>海怪</b>　连答两题防御、反击，胜利回满，失手沉船。<button class="wide action" onclick="beginBoat()">开始划船 →</button><button class="wide" onclick="musicPanel()">♫ 音乐设置与署名</button>'
  boatHud();boatLoop(performance.now())
 }
 function boatHud(){
@@ -652,9 +658,9 @@ function beginBoat(){
  $('music').hidden=!trackURL
  if(race.n===0&&trackURL){song.currentTime=0;playMusic()}
  let a=race,q=bank[a.pool[a.n]]
- a.kind=a.route[a.n];a.boss=a.kind.startsWith('海怪');a.attack=a.kind==='海怪反击';a.hit=false; a.state='ask';a.dir=Math.random()<.5?-1:1;a.log=null
+ a.kind=a.route[a.n];a.pack=a.kind==='血包';a.storm=a.kind==='雷暴';a.missed=false;a.boss=a.kind.startsWith('海怪');a.attack=a.kind==='海怪反击';a.hit=false; a.state='ask';a.dir=Math.random()<.5?-1:1;a.log=null
  $('splashNote').textContent=''
- $('boatTask').innerHTML='<div class="row"><b class="tag">'+(a.boss?(a.attack?'答对反击':'答对防御'):q.type+'题')+'</b><div id="barTime"><div id="timeLeft"></div></div><span id="seconds">5.0 秒</span></div><h2>'+q.text+'</h2><div id="choicesBoat"></div>'
+ $('boatTask').innerHTML='<div class="row"><b class="tag">'+(a.pack?'答对回血':a.storm?'答对后再点屏幕':a.boss?(a.attack?'反击回满':'答对防御'):q.type+'题')+'</b><div id="barTime"><div id="timeLeft"></div></div><span id="seconds">5.0 秒</span></div><h2>'+q.text+'</h2><div id="choicesBoat"></div>'
  a.opts=q.type==='判断'?q.opts:shuffle(q.opts)
  a.opts.forEach((v,i)=>{
  let b=document.createElement('button')
@@ -673,28 +679,54 @@ function answerBoat(v){
  boatHud();save();if(ok)beep(true)
  $('seconds').textContent=timeout?'0.0 秒':ok?'答对':'答错'
  $('timeLeft').style.transform='scaleX('+(1-a.frac)+')'
- $('splashNote').textContent=ok&&!a.boss?'自动绕行 +100':''
+ $('splashNote').textContent=ok&&!a.boss&&!a.pack&&!a.storm?({浮木:'腾空飞跃',漩涡:'借流甩尾',龙卷风:'逆风突围'}[a.kind]||'自动绕行')+' +100':''
  Array.from($('choicesBoat').children).forEach((b,i)=>{
  b.disabled=true;b.className=a.opts[i]===q.ans[0]?'yes':!timeout&&a.opts[i]===v?'no':''})
+ if(a.storm&&ok)startDodge(a);else if(a.storm)a.frac*=.74
+}
+function startDodge(a){
+ a.dodgeFrom=a.frac*.74;a.state='dodge';a.until=performance.now()+2000
+ let btn=document.createElement('button')
+ btn.id='evade'
+ btn.innerHTML='<span>点击屏幕闪避雷暴<small>答对 +100 分 · 剩余 2.0 秒</small><i></i></span>'
+ btn.onclick=()=>endDodge(a,performance.now())
+ $('sail').append(btn)
+ btn.focus({preventScroll:true})
+}
+function endDodge(a,now){
+ if(a!==race||view!=='race'||a.state!=='dodge')return
+ a.missed=now>=a.until;a.log.missed=a.missed
+ a.state='resolve';a.at=now;a.delay=a.missed?0:420
+ a.frac=a.dodgeFrom+(1-a.dodgeFrom)*Math.min(1,Math.max(0,1-(a.until-now)/2000))
+ $('evade').remove()
+ if(!a.missed)$('splashNote').textContent='闪避成功 +100'
 }
 function boatImpact(a){
  a.hit=true
- if(a.log.ok){
- if(a.boss)$('splashNote').textContent=(a.attack?'击退海怪':'防御成功')+' +100'
+ if(a.pack||a.attack&&a.log.ok){
+ let before=a.hp
+ if(a.log.ok)a.hp=a.attack?3:Math.min(3,a.hp+1)
+ boatHud()
+ $('splashNote').textContent=!a.log.ok?'错过血包 · 未扣血':a.attack?'击退海怪 · 体力全满！':before===3?'体力已满 +100':'拾取血包 +1 ♥'
+ return
+ }
+ if(a.log.ok&&!a.missed){
+ if(a.boss)$('splashNote').textContent='防御成功 +100'
  return
  }
  a.hp=a.boss?0:a.hp-1
  boatHud();beep(false)
- $('splashNote').textContent=(a.log.timeout?'超时':'答错')+' · '+(a.boss?'海怪击沉了小船':'船体破裂 −1 ♥')
+ $('splashNote').textContent=(a.missed?'未闪避':a.log.timeout?'超时':'答错')+' · '+(a.boss?'海怪击沉了小船':'船体破裂 −1 ♥')
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)navigator.vibrate?.(a.hp?[90,35,65]:[140,50,190])
 }
 function finishBoat(){song.pause();$('music').hidden=false;
  let a=race;a.state='end'
  $('splashNote').textContent=a.hp?'顺利靠岸！':(a.boss?'葬身海怪之口':'小船沉没')
- $('boatTask').innerHTML='<b class="tag">本局战绩</b><h2>'+a.score+' 分 · 答对 '+a.score/100+' 题</h2>答错 '+a.logs.filter(l=>!l.ok&&!l.timeout).length+' 题　超时 '+a.logs.filter(l=>l.timeout).length+' 题<button class="wide action" onclick="raceStart();beginBoat()">再划一次</button><button class="wide" onclick="report(race.logs)">查看本局答案与解析</button><button class="wide" onclick="home()">返回首页</button>'
+ $('boatTask').innerHTML='<b class="tag">本局战绩</b><h2>'+a.score+' 分 · 答对 '+a.score/100+' 题</h2>答错 '+a.logs.filter(l=>!l.ok&&!l.timeout).length+' 题　超时 '+a.logs.filter(l=>l.timeout).length+' 题　漏闪 '+a.logs.filter(l=>l.missed).length+' 次<button class="wide action" onclick="raceStart();beginBoat()">再划一次</button><button class="wide" onclick="report(race.logs)">查看本局答案与解析</button><button class="wide" onclick="home()">返回首页</button>'
 }
 document.addEventListener('keydown',e=>{
  if(view!=='race'||e.repeat||$('modal').open||e.altKey||e.ctrlKey||e.metaKey)return
+ if(race.state==='dodge'&&[' ','Enter'].includes(e.key)){e.preventDefault();endDodge(race,performance.now());return}
  let i='1234abcd'.indexOf(e.key.toLowerCase())
  if(i>=0&&race.state==='ask')$('choicesBoat').children[i%4]?.click()
 })
@@ -707,6 +739,12 @@ function boatLoop(){
  $('timeLeft').style.transform='scaleX('+left/5000+')'
  if(left<2000){if(trackURL&&song.playbackRate===1)song.playbackRate=1.1;$('seconds').style.color='#b13627';$('timeLeft').style.background='#de513b'}
  if(!left)answerBoat(null)
+ }
+ if(a.state==='dodge'){
+ let left=Math.max(0,a.until-t)
+ $('evade').querySelector('i').style.transform='scaleX('+left/2000+')'
+ $('evade').querySelector('small').textContent='答对 +100 分 · 剩余 '+(Math.ceil(left/100)/10).toFixed(1)+' 秒'
+ if(!left)endDodge(a,t)
  }
  if(a.state==='resolve'&&!a.hit&&t-a.at>=a.delay)boatImpact(a)
  if(a.state==='resolve'&&t-a.at>=a.delay+1250){
@@ -741,13 +779,19 @@ function riverArt(t){
  }c.restore()}
  let ask=a.state==='ask',res=a.state==='resolve',end=a.state==='end'
  let p=ask?Math.max(0,Math.min(1,(t-a.start)/5000)):res?a.frac:.32
- let u=res?Math.max(0,(t-a.at)/1000):0,ok=res&&a.log.ok,age=res?u-a.delay/1000:-1
- let crash=res&&!ok&&a.hit,broken=crash||end&&!a.hp
+ let dodge=a.state==='dodge'
+ if(a.storm&&ask)p*=.74
+ if(dodge)p=a.dodgeFrom+(1-a.dodgeFrom)*(1-(a.until-t)/2000)
+ let u=res?Math.max(0,(t-a.at)/1000):0,ok=res&&a.log.ok&&!a.missed,age=res?u-a.delay/1000:-1
+ let crash=res&&!a.pack&&!ok&&a.hit,broken=crash||end&&!a.hp
  let k=a.state==='intro'?'龙卷风':a.kind
  let sy=H-32,travel=p*(.58+.42*p),phase=res?Math.min(1,u/Math.max(.001,a.delay/1000)):0
  let reach=travel+(1-travel)*phase,scale=.55+.65*reach
- let shift=ok&&!a.boss?a.dir*49*Math.sin(Math.PI*Math.min(1,u/1.58))**.7:0
- let danger=ask?Math.max(0,(p-.54)/.46):0
+ let jump=ok&&k==='浮木'?Math.sin(Math.PI*Math.min(1,u/1.02)):0
+ let shift=ok&&!a.boss&&!a.pack&&k!=='浮木'?a.dir*49*Math.sin(Math.PI*Math.min(1,u/1.58))**.7:0
+ if(ok&&a.storm)shift=a.dir*51*Math.sin(Math.PI*Math.min(1,u/1.55))**.45
+ if(ok&&k==='漩涡')shift+=a.dir*8*Math.sin(u*7)*Math.sin(Math.PI*Math.min(1,u/1.67))
+ let danger=ask&&!a.pack?Math.max(0,(p-.54)/.46):0
  let reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
  let shake=crash&&!reduced?Math.max(0,1-age*2.3)*6:0
  c.save();c.translate(Math.round(shake*Math.sin(age*105)),Math.round(shake*Math.cos(age*72)))
@@ -755,6 +799,15 @@ function riverArt(t){
  let ring=(x,y,r,col,width=2)=>{c.strokeStyle=col;c.lineWidth=width;c.beginPath();c.arc(x,y,r,0,7);c.stroke()}
  if(!end){
  if(a.boss||k==='龙卷风')B(-8,-8,216,H+16,a.boss?'#21093680':'#10274655')
+ if(a.storm){
+ B(-8,-8,216,H+16,'#19154299')
+ for(let i=0;i<85;i++){
+ let y=(i*41+t*.24)%(H+14)-8,x=(i*79-y*.4+220)%215
+ for(let j=0;j<4;j++)B(x-j,y+j*2,1,2,'#bbebff88')
+ }
+ if(!reduced&&t%1500<130)B(0,0,W,H,'#dedfff38')
+ }
+ if(a.pack)B(0,0,W,H,'#51ef9b25')
  if(danger){
  let g=c.createLinearGradient(0,0,W,0)
  g.addColorStop(0,'#ee2100');g.addColorStop(.28,'#ec180000');g.addColorStop(.72,'#ec180000');g.addColorStop(1,'#ee2100')
@@ -763,7 +816,7 @@ function riverArt(t){
  if(ask){
  let col=p>.6?'#ff6242':yellow
  B(35,8,20,15,dark);B(35,8,2,15,col)
- c.fillStyle=col;c.font='bold 11px monospace';c.fillText(Math.max(1,Math.ceil(5-5*p))+'s',39,19)
+ c.fillStyle=col;c.font='bold 11px monospace';c.fillText(Math.max(1,Math.ceil((a.deadline-t)/1000))+'s',39,19)
  for(let side of [-1,1])for(let i=0;i<3;i++)B(100+side*(48-26*travel+i*3),sy-16+i*4,2,3,col)
  }
  if(a.boss){
@@ -797,9 +850,30 @@ function riverArt(t){
  }else{
  let lip=k==='漩涡'?14:k==='龙卷风'?4:8
  let oy=22+(sy-17-lip*1.2-22)*reach+Math.max(0,age-(ok?0:.17))*125
- c.save();c.translate(100,oy);c.scale(scale,scale)
- oval(0,3,23,7,'#125370')
- if(k==='漩涡'){
+ if(a.pack&&!ok&&res)oy+=u*12
+ c.save();c.translate(100+(a.pack&&!ok&&res?Math.min(1,u*3)*44:0),oy);c.scale(scale,scale)
+ if(!a.pack||!a.hit)oval(0,3,23,7,'#125370')
+ if(a.pack){
+ if(!a.hit||!ok){
+ let y=Math.sin(t*.006)*2
+ c.translate(0,y)
+ ring(0,0,17+Math.sin(t*.005)*2,'#a5ffac')
+ B(-6,-11,12,5,dark);B(-13,-8,26,18,dark);B(-11,-6,22,14,'#fff8d5')
+ B(-11,6,22,2,'#a2d8be');B(-2,-5,4,12,'#e63642');B(-6,-1,12,4,'#e63642')
+ for(let j=0;j<6;j++){let x=Math.sin(j*7+t*.002)*21,h=8-(j*9+t*.025)%31;B(x,h,2,4,'#e4ff7e');B(x-1,h+1,4,2,'#e4ff7e')}
+ }
+ }else if(a.storm){
+ for(let i=-2;i<=2;i++){
+ let y=-12-Math.cos(i*1.4+t*.004)*3
+ oval(i*8,y,11,10,'#161932');oval(i*8,y-3,10,8,'#615e98');oval(i*8,y-6,8,4,'#908fcb')
+ }
+ for(let i=0;i<3;i++){
+ let x=(i-1)*15
+ c.fillStyle=i===1?'#fff473':'#a6f6ff';c.beginPath()
+ for(let [dx,dy] of [[1,-12],[-6,0],[-1,0],[-4,10],[7,-4],[1,-4]])c.lineTo(x+dx,dy+Math.sin(t*.02+i)*2)
+ c.fill()
+ }
+ }else if(k==='漩涡'){
  for(let i=6;i>0;i--)oval(0,0,i*4,i*2.35,['','#111630','#102955','#174579','#136291','#2197bc','#64d9da'][i])
  for(let j=0;j<3;j++)for(let i=0;i<42;i++){
  let angle=t*.004+j*2.094+i*.091,r=5+i*.47
@@ -818,7 +892,15 @@ function riverArt(t){
  c.restore()}
  }
  if(!broken){
- c.save();c.translate(Math.round(100+shift),Math.round(sy+Math.sin(t*.005)))
+ if(jump)oval(100,sy,11,15,'#0a223c80')
+ if(ok&&a.storm&&u<1.1)for(let i=0;i<14;i++){
+ let d=i/14
+ oval(100+shift*(1-d*.6),sy+d*43,8-5*d,3,i%2?'#c8ffff':'#2bc2f5')
+ }
+ c.save();c.translate(Math.round(100+shift),Math.round(sy+Math.sin(t*.005)-jump*27))
+ if(jump){c.scale(1+jump*.32,1+jump*.32);c.rotate(.23*Math.sin(u*6))}
+ if(ok&&k==='漩涡')c.rotate(.58*Math.sin(u*6)*a.dir)
+ if(ok&&a.storm)c.rotate(.38*Math.cos(u*2)*a.dir)
  c.rotate(shift?Math.cos(u*2)*a.dir*.34:0)
  if(ok&&a.boss&&!a.attack&&age<.6){oval(0,0,25,26,'#65ffff55');ring(0,0,25,foam)}
  for(let sign of [-1,1]){
@@ -848,6 +930,16 @@ function riverArt(t){
  c.globalAlpha=1}
  }
  c.restore()
+ if(ok&&(a.pack||a.attack)&&a.hit&&age<1.2){
+ c.save();c.globalAlpha=Math.min(1,(1.2-age)*3)
+ ring(100,sy,12+age*42,'#92ffb5')
+ for(let i=0;i<(a.attack?18:9);i++){
+ let x=100+Math.sin(i*7+age*2)*(15+i*1.7),y=sy+17-(age*70+i*11)%95
+ let col=i%2?'#94ffb4':'#fff79b'
+ B(x-1,y-4,3,9,col);B(x-4,y-1,9,3,col)
+ }
+ c.restore()
+ }
  if(crash&&age<.43){c.globalAlpha=1-age/.43;B(0,0,W,H,age<.07?'#fff3a7ad':'#ff412467');c.globalAlpha=1}
 }
 function home(){
